@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<title>Your Attendance History</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+<style>
+
+body{
+margin:0;
+font-family:'Segoe UI',sans-serif;
+background:#f5f9fc;
+}
+
+header,footer{
+background:#003366;
+color:white;
+text-align:center;
+padding:15px;
+}
+
+main{
+max-width:900px;
+margin:auto;
+padding:25px;
+background:white;
+margin-top:30px;
+border-radius:10px;
+box-shadow:0 4px 12px rgba(0,0,0,0.1);
+}
+
+h2,h3{
+text-align:center;
+color:#003366;
+}
+
+.summary{
+display:flex;
+justify-content:space-around;
+margin:20px 0;
+flex-wrap:wrap;
+}
+
+.card{
+background:#f0f6ff;
+padding:15px;
+border-radius:8px;
+text-align:center;
+width:150px;
+box-shadow:0 2px 6px rgba(0,0,0,0.1);
+}
+
+.card h3{
+margin:5px 0;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:20px;
+}
+
+th,td{
+padding:10px;
+border:1px solid #ddd;
+text-align:center;
+}
+
+th{
+background:#0059b3;
+color:white;
+}
+
+tr:hover{
+background:#f1f1f1;
+}
+
+.download{
+text-align:center;
+margin-top:20px;
+}
+
+button{
+background:#0059b3;
+color:white;
+padding:10px 18px;
+border:none;
+border-radius:5px;
+cursor:pointer;
+}
+
+button:hover{
+background:#0073e6;
+}
+
+canvas{
+margin-top:30px;
+}
+.chart-container{
+width:280px;
+margin:30px auto;
+}
+</style>
+
+</head>
+
+<body>
+
+<header>
+<h1><i class="fas fa-calendar-check"></i> Your Attendance</h1>
+</header>
+
+<main>
+
+<h2>Attendance Summary</h2>
+
+<div class="summary">
+
+<div class="card">
+<h3>Total Days</h3>
+<p>{{total_days}}</p>
+</div>
+
+<div class="card">
+<h3>Present</h3>
+<p>{{present}}</p>
+</div>
+
+<div class="card">
+<h3>Absent</h3>
+<p>{{absent}}</p>
+</div>
+
+</div>
+
+<h3>Attendance Records</h3>
+
+<table>
+
+<tr>
+<th>Username</th>
+<th>Date</th>
+<th>Time</th>
+</tr>
+
+{% for row in records %}
+
+<tr>
+<td>{{row[0]}}</td>
+<td>{{row[1]}}</td>
+<td>{{row[2]}}</td>
+</tr>
+
+{% endfor %}
+
+</table>
+
+
+<h3>Present vs Absent</h3>
+
+<div class="chart-container">
+<canvas id="attendanceChart"></canvas>
+</div>
+
+<script>
+
+const ctx = document.getElementById("attendanceChart");
+
+new Chart(ctx, {
+
+type: 'pie',
+
+data: {
+labels: ['Present', 'Absent'],
+datasets: [{
+data: [{{present}}, {{absent}}],
+backgroundColor: ['#28a745', '#dc3545']
+}]
+},
+
+options: {
+responsive: true,
+maintainAspectRatio: true,
+plugins:{
+legend:{
+position:'bottom'
+}
+}
+}
+
+});
+</script>
+
+
+<div class="download">
+
+<a href="/download_user_attendance">
+
+<button>
+<i class="fas fa-file-excel"></i>
+Download Attendance Excel
+</button>
+
+
+</a>
+<a href="/">
+<button>
+<i class="fas fa-sign-out-alt"></i>
+Logout
+</button>
+</a>
+</div>
+
+</main>
+
+<footer>
+
+Face Recognition Based Attendance System
+
+</footer>
+
+</body>
+
+</html>

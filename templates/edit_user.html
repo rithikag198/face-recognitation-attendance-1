@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Edit Student - Admin Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Font Awesome -->
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+<style>
+
+body{
+    margin:0;
+    font-family:'Segoe UI', sans-serif;
+    background:#f0f4f8;
+}
+
+header, footer{
+    background:#003366;
+    color:white;
+    padding:15px;
+    text-align:center;
+}
+
+main{
+    max-width:600px;
+    margin:40px auto;
+    background:white;
+    padding:30px;
+    border-radius:10px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+h2{
+    text-align:center;
+    color:#003366;
+}
+
+form{
+    margin-top:20px;
+}
+
+label{
+    font-weight:bold;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin-top:5px;
+    margin-bottom:15px;
+    border-radius:5px;
+    border:1px solid #ccc;
+}
+
+button{
+    background:#0059b3;
+    color:white;
+    border:none;
+    padding:12px 20px;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:16px;
+}
+
+button:hover{
+    background:#0073e6;
+}
+
+.back-btn{
+    margin-top:15px;
+    display:inline-block;
+    text-decoration:none;
+    color:#0059b3;
+    font-weight:bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Edit Student Details</h1>
+</header>
+
+<main>
+
+<h2><i class="fas fa-user-edit"></i> Update Student</h2>
+
+<form method="POST">
+
+<label>User ID</label>
+<input type="text" name="userid" value="{{user[0]}}" readonly>
+
+<label>Username</label>
+<input type="text" name="username" value="{{user[1]}}" required>
+
+<label>Password</label>
+<input type="text" name="password" value="{{user[2]}}" required>
+
+<label>Role</label>
+<input type="text" name="role" value="{{user[3]}}" required>
+
+<button type="submit">
+<i class="fas fa-save"></i> Update Student
+</button>
+
+</form>
+
+<br>
+
+<a class="back-btn" href="/admin">
+<i class="fas fa-arrow-left"></i> Back to Dashboard
+</a>
+
+</main>
+
+<footer>
+Face Recognition Based Attendance Using Machine Learning
+</footer>
+
+</body>
+</html>

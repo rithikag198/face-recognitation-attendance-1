@@ -1,0 +1,11 @@
+pip install Flask==2.0.3
+pip install joblib==1.3.2
+pip install matplotlib
+pip install numpy==1.26.4
+pip install opencv_contrib_python==4.4.0.46
+pip install opencv_python==4.5.5.64
+pip install opencv_python_headless==4.11.0.86
+pip install scikit_learn==1.0.1
+pip install tensorflow==2.7.0
+pip install tensorflow_intel
+pip install werkzeug==2.2.2

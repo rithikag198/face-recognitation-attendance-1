@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<title>Attendance Report - Face Recognition Attendance</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- FontAwesome -->
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+<style>
+
+body{
+margin:0;
+font-family:'Segoe UI', sans-serif;
+background:#f4f7fa;
+}
+
+header, footer{
+background:#003366;
+color:white;
+text-align:center;
+padding:15px;
+}
+
+main{
+max-width:1000px;
+margin:auto;
+padding:25px;
+}
+
+h2,h3{
+color:#003366;
+text-align:center;
+margin-bottom:20px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-bottom:30px;
+background:white;
+box-shadow:0 3px 10px rgba(0,0,0,0.1);
+}
+
+th,td{
+padding:12px;
+border:1px solid #ddd;
+text-align:center;
+}
+
+th{
+background:#0059b3;
+color:white;
+}
+
+tr:nth-child(even){
+background:#f7f9fc;
+}
+
+tr:hover{
+background:#eef3ff;
+}
+
+canvas{
+display:block;
+margin:auto;
+margin-bottom:40px;
+}
+
+.download-section{
+text-align:center;
+margin-top:20px;
+}
+
+.download-section button{
+background:#0059b3;
+color:white;
+padding:12px 20px;
+border:none;
+border-radius:5px;
+cursor:pointer;
+font-size:16px;
+}
+
+.download-section button:hover{
+background:#0073e6;
+}
+
+.back-btn{
+text-align:center;
+margin-top:30px;
+}
+
+.back-btn button{
+background:#003366;
+color:white;
+padding:10px 20px;
+font-size:1rem;
+border:none;
+border-radius:5px;
+cursor:pointer;
+display:inline-flex;
+align-items:center;
+gap:10px;
+}
+
+.back-btn button:hover{
+background:#0059b3;
+}
+
+footer{
+margin-top:50px;
+font-size:0.9rem;
+}
+.search-box{
+text-align:right;
+margin-bottom:15px;
+}
+
+.search-box input{
+padding:8px;
+width:260px;
+border-radius:5px;
+border:1px solid #ccc;
+}
+</style>
+
+</head>
+
+<body>
+
+<header>
+<h1><i class="fas fa-chart-bar"></i> Attendance Report</h1>
+</header>
+
+<main>
+
+{% if records %}
+
+<!-- Attendance Records -->
+
+<h3><i class="fas fa-list"></i> Daily Attendance Records</h3>
+<div class="search-box">
+<input type="text" id="searchInput" placeholder="Search by Name, Role, Date..." onkeyup="searchTable()">
+</div>
+<table id="attendanceTable">
+
+<tr>
+<th><i class="fas fa-user"></i> Username</th>
+<th><i class="fas fa-user-tag"></i> Role</th>
+<th><i class="fas fa-calendar-alt"></i> Date</th>
+<th><i class="fas fa-clock"></i> Time</th>
+</tr>
+
+{% for row in records %}
+
+<tr>
+<td>{{ row[0] }}</td>
+<td>{{ row[1] }}</td>
+<td>{{ row[2] }}</td>
+<td>{{ row[3] }}</td>
+</tr>
+
+{% endfor %}
+
+</table>
+
+
+<!-- Attendance Summary -->
+
+<h3><i class="fas fa-user-check"></i> Attendance Summary</h3>
+
+<table id="summaryTable">
+
+<tr>
+<th>Username</th>
+<th>Role</th>
+<th>Days Present</th>
+<th>Days Absent</th>
+</tr>
+
+{% for row in summary %}
+
+<tr>
+<td>{{row.name}}</td>
+<td>{{row.role}}</td>
+<td>{{row.present}}</td>
+<td>{{row.absent}}</td>
+</tr>
+
+{% endfor %}
+
+</table>
+
+
+<!-- Attendance Count Per Person -->
+
+<h3><i class="fas fa-chart-column"></i> Attendance Count Per Person</h3>
+
+<canvas id="attendanceChart" width="600" height="300"></canvas>
+
+
+<!-- Present vs Absent Chart -->
+
+<h3><i class="fas fa-chart-pie"></i> Present vs Absent Analysis</h3>
+
+<canvas id="attendanceSummaryChart" width="600" height="300"></canvas>
+
+
+<!-- Download Button -->
+
+<div class="download-section">
+
+<a href="/download_attendance_report">
+
+<button>
+<i class="fas fa-file-excel"></i> Download Attendance Excel
+</button>
+
+</a>
+
+</div>
+
+
+<script>
+
+/* Labels with Role */
+const labels = [
+{% for row in summary %}
+"{{row.name}} ({{row.role}})",
+{% endfor %}
+];
+
+/* Data */
+const presentData = {{ present_data | safe }};
+const absentData = {{ absent_data | safe }};
+
+
+/* Attendance Count Chart */
+
+const ctx = document.getElementById('attendanceChart').getContext('2d');
+
+new Chart(ctx,{
+
+type:'bar',
+
+data:{
+labels: labels,
+datasets:[
+{
+label:'Days Present',
+data: presentData,
+backgroundColor:'rgba(0,102,204,0.6)',
+borderColor:'rgba(0,102,204,1)',
+borderWidth:1
+}
+]
+},
+
+options:{
+responsive:true,
+scales:{
+y:{beginAtZero:true}
+}
+}
+
+});
+
+
+/* Present vs Absent Chart */
+
+const ctx2 = document.getElementById('attendanceSummaryChart').getContext('2d');
+
+new Chart(ctx2,{
+
+type:'bar',
+
+data:{
+labels: labels,
+datasets:[
+
+{
+label:'Present Days',
+data: presentData,
+backgroundColor:'rgba(0,153,76,0.7)'
+},
+
+{
+label:'Absent Days',
+data: absentData,
+backgroundColor:'rgba(255,99,132,0.7)'
+}
+
+]
+},
+
+options:{
+responsive:true,
+scales:{
+y:{beginAtZero:true}
+}
+}
+
+});
+
+</script>
+<script>
+
+function searchTable(){
+
+let input = document.getElementById("searchInput").value.toLowerCase();
+
+/* Search Attendance Table */
+let table1 = document.getElementById("attendanceTable");
+let rows1 = table1.getElementsByTagName("tr");
+
+for(let i=1;i<rows1.length;i++){
+
+let text = rows1[i].innerText.toLowerCase();
+
+rows1[i].style.display = text.includes(input) ? "" : "none";
+}
+
+/* Search Summary Table */
+let table2 = document.getElementById("summaryTable");
+let rows2 = table2.getElementsByTagName("tr");
+
+for(let i=1;i<rows2.length;i++){
+
+let text = rows2[i].innerText.toLowerCase();
+
+rows2[i].style.display = text.includes(input) ? "" : "none";
+}
+
+}
+
+</script>
+{% else %}
+
+<p style="text-align:center;font-size:1.2rem;">No attendance records found.</p>
+
+{% endif %}
+
+
+<div class="back-btn">
+
+<a href="/admin">
+
+<button>
+<i class="fas fa-arrow-left"></i> Back to Dashboard
+</button>
+
+</a>
+
+</div>
+
+</main>
+
+<footer>
+Face Recognition Based Attendance Using Machine Learning
+</footer>
+
+</body>
+</html>
